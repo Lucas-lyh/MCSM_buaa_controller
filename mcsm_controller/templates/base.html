@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} · MCSM Controller</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">MCSM Controller</a>
+      <nav>
+        <a href="/dashboard">控制台</a>
+        <a href="/admin">管理</a>
+        <a href="/logout">退出</a>
+      </nav>
+    </header>
+    <main class="shell">
+      {% if flash %}
+        <div class="flash {{ flash[0] }}">{{ flash[1] }}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

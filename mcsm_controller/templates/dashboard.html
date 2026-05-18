@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>实例控制台</h1>
+    <p>{{ account.username }} 可直接操作已授权的 MCSM 实例。</p>
+  </div>
+  <button id="refresh" class="secondary" type="button">刷新</button>
+</div>
+
+<section id="instances" class="instance-grid">
+  {% for item in permissions %}
+  <article class="instance-card" data-id="{{ item.id }}">
+    <div>
+      <p class="eyebrow">{{ item.daemon_name or item.daemon_id }}</p>
+      <h2>{{ item.instance_name }}</h2>
+      <p class="mono">{{ item.instance_uuid }}</p>
+    </div>
+    <div class="instance-status">
+      <span class="status">{{ item.last_status | status_label }}</span>
+      <span class="error-text"></span>
+    </div>
+    <div class="button-row">
+      {% if item.can_start %}<button data-action="start" type="button">启动</button>{% endif %}
+      {% if item.can_stop %}<button data-action="stop" type="button">停止</button>{% endif %}
+      {% if item.can_restart %}<button data-action="restart" type="button">重启</button>{% endif %}
+      {% if item.can_kill %}<button data-action="kill" class="danger" type="button">终止</button>{% endif %}
+      {% if item.can_auto_restart %}<button data-action="auto_restart" class="secondary" type="button">自动重启</button>{% endif %}
+    </div>
+  </article>
+  {% else %}
+  <div class="panel empty">当前没有被授权的实例。</div>
+  {% endfor %}
+</section>
+
+<script src="/static/dashboard.js"></script>
+{% endblock %}

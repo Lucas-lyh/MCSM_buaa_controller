@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>管理员控制台</h1>
+    <p>配置 MCSM 连接、普通用户和可操作实例。</p>
+  </div>
+  <form method="post" action="/admin/test-connection">
+    <button type="submit" class="secondary">测试连接</button>
+  </form>
+</div>
+
+<section class="grid two">
+  <form method="post" action="/admin/settings" class="panel stack">
+    <h2>MCSM 连接</h2>
+    <label>
+      面板地址
+      <input name="base_url" value="{{ settings.base_url if settings else '' }}" placeholder="http://127.0.0.1:23333" required>
+    </label>
+    <label>
+      管理员 API Key
+      <input name="api_key" type="password" value="{{ settings.api_key if settings else '' }}" autocomplete="off" required>
+    </label>
+    <p class="hint">API Key 会明文保存在本应用 SQLite 数据库中。</p>
+    <button type="submit">保存连接</button>
+  </form>
+
+  <form method="post" action="/admin/user" class="panel stack">
+    <h2>普通用户</h2>
+    <label>
+      用户名
+      <input name="username" value="{{ user.username if user else 'user' }}" required>
+    </label>
+    <label>
+      密码
+      <input name="password" type="password" placeholder="{{ '留空则不修改' if user else '至少 8 位' }}" autocomplete="new-password">
+    </label>
+    <button type="submit">保存用户</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <div>
+      <h2>实例权限</h2>
+      <p>先同步 MCSM 实例，再勾选普通用户可以执行的操作。</p>
+    </div>
+    <form method="post" action="/admin/sync">
+      <button type="submit" class="secondary">同步实例</button>
+    </form>
+  </div>
+
+  <form method="post" action="/admin/permissions/save">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Daemon</th>
+            <th>实例</th>
+            <th>状态</th>
+            <th>启动</th>
+            <th>停止</th>
+            <th>重启</th>
+            <th>终止</th>
+            <th>自动重启</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in permissions %}
+          <tr>
+            <td>{{ item.daemon_name or item.daemon_id }}</td>
+            <td>
+              <strong>{{ item.instance_name }}</strong>
+              <span class="mono">{{ item.instance_uuid }}</span>
+            </td>
+            <td><span class="status">{{ item.last_status | status_label }}</span></td>
+            <td><input type="checkbox" name="can_start" value="{{ item.id }}" {% if item.can_start %}checked{% endif %}></td>
+            <td><input type="checkbox" name="can_stop" value="{{ item.id }}" {% if item.can_stop %}checked{% endif %}></td>
+            <td><input type="checkbox" name="can_restart" value="{{ item.id }}" {% if item.can_restart %}checked{% endif %}></td>
+            <td><input type="checkbox" name="can_kill" value="{{ item.id }}" {% if item.can_kill %}checked{% endif %}></td>
+            <td><input type="checkbox" name="can_auto_restart" value="{{ item.id }}" {% if item.can_auto_restart %}checked{% endif %}></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="empty">还没有实例。保存 MCSM 连接后点击“同步实例”。</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button type="submit">保存权限</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
